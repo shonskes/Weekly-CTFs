@@ -1,2 +1,2 @@
 # Weekly-CTFs
-A repo for writeup uploades of weekly CTFS
+In this repo I will add writeups for CTFs I found interesting and challenging
