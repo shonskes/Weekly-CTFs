@@ -32,20 +32,20 @@ We can see the canary is enabled, PIE is enabled, NX is enabled and it is Full R
 ## Static analysis
 
 Now with that knowledge we can look at the decompiled code:
-![[__assets__/Pasted image 20261211214720.png]]
+![](__assets__/Pasted%20image%2020261211214720.png)
 
 So we gain a lot of info just from this main function (I renamed a few variables for easier readability).
 
 We see the buffer, which is 0x10008 bytes long, getting zeroed with memset. We see `v5`, which is a function pointer, and we see our 2 leaks: the buffer's address and `read`'s address, which we will use to defeat ASLR and compute libc's base address.
 
 So now, the vulnerable function that gives us the BOF:
-![[__assets__/Pasted image 20261211215117.png]]
+![](__assets__/Pasted%20image%2020261211215117.png)
 The read loop that overflows
 ### The primitive
 
 This function receives our really long buffer along with a size that is 0x10 bigger than the original buffer size. Inside it there is a while loop on our size: it reads from stdin into `buf` up to `size` bytes, then advances `buf`'s pointer by how much we wrote (so it continues writing where it stopped), saves the amount into `result`, and decreases `size` by the number of bytes read. So we can write 16 overflowing bytes. What does that give us?
 
-![[Pasted image 20261211220541 1.png]]
+![](Pasted%20image%2020261211220541%201.png)
 
 We see the buffer starts at `rbp-0x10010`, so from this we can work out the stack layout:
 
@@ -142,7 +142,7 @@ If we go back a bit to the BPF section, we know we can execute certain syscalls,
 
 So we can see the allowed instruction pointer is `0x7ffff7cf5bab` in this 
 
-![[__assets__/Pasted image 20261211232104.png]]
+![](__assets__/Pasted%20image%2020261211232104.png)
 
 We view the memory mappings, find libc's executable address range and calculate our offset: `0x7ffff7cf5bab - 0x7ffff7c28000 = 0xcdbab`
 
@@ -251,7 +251,7 @@ io.interactive()
 
 We can see that it works locally, which is great. Now we can try running it remotely.
 
-![[__assets__/Pasted image 20261216140746.png]]
+![](__assets__/Pasted%20image%2020261216140746.png)
 
 I ran the exact same thing remotely and it didn't work. I didn't know what to do, and I thought maybe the flag's path was wrong and I was trying to read a nonexistent file. Luckily we got a Dockerfile that describes the challenge's environment, so I could check whether that was the problem.
 
